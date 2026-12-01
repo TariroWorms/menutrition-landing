@@ -74,17 +74,17 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
  else if(a.hasAttribute('data-android')){e.preventDefault();e.stopImmediatePropagation();goPlay(ctOf(a)||section()+'-android-btn');}},true);
 /* iPhone: a slim bar at the bottom of content pages once the visitor has read about half of the page (not blocking, dismissible for 3 days) */
 (function(){
- if(!ios)return;var sec=section();if(sec==='home'||sec==='other'||document.documentElement.classList.contains('embed'))return;
+ if(desktop)return;var sec=section();if(sec==='home'||sec==='other'||document.documentElement.classList.contains('embed'))return;
  try{if(Date.now()-(+localStorage.getItem('mn_bar_x')||0)<2592e5)return;}catch(e){}
  var l=lang(),D=L[l]||L.en,el=null;
  function make(){var st=document.createElement('style');st.textContent='.mnb{position:fixed;left:0;right:0;bottom:0;z-index:2147482000;display:flex;align-items:center;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#272320;color:#fff;font:600 14px/1.3 system-ui,-apple-system,sans-serif;box-shadow:0 -6px 24px rgba(0,0,0,.25)}.mnb span{flex:1;min-width:0}.mnb a{flex:none;padding:9px 16px;border-radius:999px;background:#fff;color:#272320;font-weight:800;text-decoration:none;white-space:nowrap}.mnb button{flex:none;width:32px;height:32px;border:0;background:none;color:#cfc8bd;font-size:22px;line-height:1;cursor:pointer}';document.head.appendChild(st);
   el=document.createElement('div');el.className='mnb';el.dir=document.documentElement.dir||'ltr';
-  var t=document.createElement('span');t.textContent=D.bar;var a=document.createElement('a');a.href=F.store+'?pt='+F.pt+'&ct='+sec+'-bar-'+l+'&mt=8';a.target='_blank';a.rel='noopener';a.textContent=D.getapp;
+  var mc=document.querySelector('.midcta span');var t=document.createElement('span');t.textContent=mc&&mc.textContent.length<90?mc.textContent:D.bar;var a=document.createElement('a');a.href=android?play(sec+'-bar-'+l):F.store+'?pt='+F.pt+'&ct='+sec+'-bar-'+l+'&mt=8';a.target='_blank';a.rel='noopener';a.textContent=D.getapp;
   var x=document.createElement('button');x.type='button';x.setAttribute('aria-label','×');x.textContent='×';
   x.onclick=function(){el.remove();document.body.style.paddingBottom='';try{localStorage.setItem('mn_bar_x',String(Date.now()));}catch(e){}};
   el.appendChild(t);el.appendChild(a);el.appendChild(x);document.body.appendChild(el);document.body.style.paddingBottom='72px';}
- function check(){if(el)return;var h=document.documentElement,max=h.scrollHeight-innerHeight;if(max>0&&(window.pageYOffset||h.scrollTop)/max>0.4)make();}
- addEventListener('scroll',check,{passive:true});setTimeout(function(){if(!el)make();},25000);
+ function check(){if(el)return;var n=document.querySelector('.mnn');if(n&&n.getBoundingClientRect().bottom>0)return;var h=document.documentElement,max=h.scrollHeight-innerHeight;if(max>0&&(window.pageYOffset||h.scrollTop)/max>0.2)make();}
+ addEventListener('scroll',check,{passive:true});setTimeout(function(){var n=document.querySelector('.mnn');if(!el&&!(n&&n.getBoundingClientRect().bottom>0))make();},12000);
 })();
 /* one language across the site: the language the visitor picked in a language switcher, else the language of the page they came in on
    (remembered; with nothing remembered, the phone/computer language).
@@ -114,6 +114,19 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   Object.keys(N).forEach(function(l){if(have[l])return;var a=document.createElement('a');a.href=l==='en'?'/':'/'+l+'/';a.setAttribute('hreflang',l);a.textContent=N[l];m.appendChild(a);});
   m.style.maxHeight='min(70vh,460px)';m.style.overflowY='auto';});}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fill);else fill();
+})();
+/* dish and food pages: a short app line right under the calorie card (the answer the visitor came for) */
+(function(){
+ var sec=section();if(sec!=='dish'&&sec!=='food')return;
+ function add(){var card=document.querySelector('section.card.nut'),mc=document.querySelector('.midcta span');if(!card||!mc||document.querySelector('.mnn'))return;
+  var l=lang(),D=L[l]||L.en,st=document.createElement('style');
+  st.textContent='.mnn{display:flex;align-items:center;gap:12px;margin:12px 0 4px;padding:12px 14px;border-radius:16px;background:#272320;color:#fff;font-weight:600;font-size:15px;line-height:1.35}.mnn span{flex:1;min-width:0}.mnn a{flex:none;padding:9px 16px;border-radius:999px;background:#fff;color:#272320!important;font-weight:800;text-decoration:none;white-space:nowrap}';
+  document.head.appendChild(st);
+  var b=document.createElement('div');b.className='mnn';var t=document.createElement('span');t.textContent='📸 '+mc.textContent;
+  var a=document.createElement('a');a.target='_blank';a.rel='noopener';a.textContent=D.getapp;
+  a.href=android?play(sec+'-nut-'+l):F.store+'?pt='+F.pt+'&ct='+sec+'-nut-'+l+'&mt=8';
+  b.appendChild(t);b.appendChild(a);card.parentNode.insertBefore(b,card.nextSibling);}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();
 })();
 window.MNAndroid={open:function(){goPlay();}};
 if(location.hash==='#android-waitlist'&&android)location.replace(play(section()+'-waitlist-link'));
