@@ -32,6 +32,9 @@ SRC_URL = {'sr': 'https://fdc.nal.usda.gov/', 'fd': 'https://fdc.nal.usda.gov/',
 _FP = Path(__file__).parent / 'food_photos.json'
 FOOD_PHOTOS = json.load(open(_FP, encoding='utf-8')) if _FP.exists() else {}
 _SO = Path(__file__).parent / 'seo_overrides.json'
+import weak_foods
+TITLE_MAX = 60   # Google shows about 60 characters of a title
+DESC_MAX = 155
 SEO_OVERRIDES = json.load(open(_SO, encoding='utf-8')) if _SO.exists() else {}   # {"<lang>/<slug>": {"title", "meta"}}; the template adds the brand suffix
 CAT_EMOJI = {'meat': '🥩', 'vegetables': '🥦', 'meals-fast-food': '🍔', 'bread-bakery': '🍞', 'sweets-snacks': '🍫',
              'eggs-dairy': '🥚', 'grains-pasta': '🌾', 'fish-seafood': '🐟', 'legumes-nuts': '🥜', 'soups-sauces-spices': '🥣',
@@ -76,6 +79,7 @@ class Builder:
         self.out, self.F, self.S, self.ui, self.tpl, self.cssv = Path(out), data, S, ui, template, cssv
         self.langs = [l for l in LANGS if l in S and l in ui]
         self.sitemap = {l: [] for l in self.langs}
+        self.weak = weak_foods.weak_keys(data)   # branded / restaurant items: noindex, not in the sitemap
 
     def write(self, lang, url_path, html, sitemap=True):
         if '<meta name="robots" content="noindex' in html[:4000]:
@@ -86,11 +90,11 @@ class Builder:
         if sitemap:
             self.sitemap[lang].append(SITE + url_path)
 
-    def shell(self, lang, title, desc, url_path, alt, main, jsonld, script='', robots=''):
+    def shell(self, lang, title, desc, url_path, alt, main, jsonld, script='', noindex=False, suffix=True):
         s, u = self.S[lang], self.ui[lang]
         values = {
-            'lang': lang, 'dir': 'rtl' if lang in RTL else 'ltr', 'title': esc(title), 'description': esc(desc),
-            'url': SITE + url_path, 'robots': robots,
+            'lang': lang, 'dir': 'rtl' if lang in RTL else 'ltr', 'title': esc(title) + (' — Me Nutrition' if suffix else ''), 'description': esc(desc),
+            'url': SITE + url_path, 'robots': '<meta name="robots" content="noindex,follow" />\n' if noindex else '',
             'hreflang': '\n'.join(f'<link rel="alternate" hreflang="{l}" href="{SITE + alt(l)}" />' for l in self.langs)
                         + f'\n<link rel="alternate" hreflang="x-default" href="{SITE + alt("en")}" />',
             'cssv': self.cssv, 'jsonld': jsonld, 'home': bd.home(lang), 'foods_href': fpath(lang),
@@ -197,13 +201,23 @@ class Builder:
         script = f'<script src="/foods/food.js?v={self.cssv}" defer></script>'
         desc = s['meta'].format(name=name, kcal=nf(lang, k, 0), p=n1(f['protein']), f=n1(f['fat']), c=n1(f['carbs']))
         title = s['title'].format(name=name, kcal=nf(lang, k, 0))
+        short = re.split(r'، |, ', s['title'], 1)[0].format(name=name, kcal=nf(lang, k, 0))   # "<name> calories: <kcal> kcal per 100 g"
+        suffix = True
+        if len(title) + 15 > TITLE_MAX:                       # long title: drop the macros list, then the brand
+            title = short
+            suffix = len(title) + 15 <= TITLE_MAX
+        if len(desc) > DESC_MAX:                              # keep the numbers, drop the closing sentence
+            desc = desc.split('. ')[0] + '.'
         ov = SEO_OVERRIDES.get(f"{lang}/{f['slug']}", {})
-        title, desc = ov.get('title', title), ov.get('meta', desc)
+        if 'title' in ov:
+            title, suffix = ov['title'], True
+        desc = ov.get('meta', desc)
+        weak = f['key'] in self.weak
         url = fpath(lang, f['slug'])
         html = self.shell(lang, title, desc, url, lambda l: fpath(l, f['slug']), main,
                           self.ld(lang, [(s['foods'], fpath(lang)), (s['cats'][cat], fpath(lang, cat)), (name, url)]) + self.nutrition_ld(lang, f, name, desc, url), script,
-                          '' if f.get('index', True) else '<meta name="robots" content="noindex, follow">\n')
-        self.write(lang, url, html)
+                          noindex=weak or not f.get('index', True), suffix=suffix)
+        self.write(lang, url, html, sitemap=not (weak or not f.get('index', True)))
 
     # ---- category pages (paged) ----
     def category_pages(self, lang, cat, items):
