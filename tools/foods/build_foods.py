@@ -78,17 +78,19 @@ class Builder:
         self.sitemap = {l: [] for l in self.langs}
 
     def write(self, lang, url_path, html, sitemap=True):
+        if '<meta name="robots" content="noindex' in html[:4000]:
+            sitemap = False
         p = self.out / url_path.strip('/') / 'index.html'
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(html, encoding='utf-8')
         if sitemap:
             self.sitemap[lang].append(SITE + url_path)
 
-    def shell(self, lang, title, desc, url_path, alt, main, jsonld, script=''):
+    def shell(self, lang, title, desc, url_path, alt, main, jsonld, script='', robots=''):
         s, u = self.S[lang], self.ui[lang]
         values = {
             'lang': lang, 'dir': 'rtl' if lang in RTL else 'ltr', 'title': esc(title), 'description': esc(desc),
-            'url': SITE + url_path, 'robots': '',
+            'url': SITE + url_path, 'robots': robots,
             'hreflang': '\n'.join(f'<link rel="alternate" hreflang="{l}" href="{SITE + alt(l)}" />' for l in self.langs)
                         + f'\n<link rel="alternate" hreflang="x-default" href="{SITE + alt("en")}" />',
             'cssv': self.cssv, 'jsonld': jsonld, 'home': bd.home(lang), 'foods_href': fpath(lang),
@@ -199,7 +201,8 @@ class Builder:
         title, desc = ov.get('title', title), ov.get('meta', desc)
         url = fpath(lang, f['slug'])
         html = self.shell(lang, title, desc, url, lambda l: fpath(l, f['slug']), main,
-                          self.ld(lang, [(s['foods'], fpath(lang)), (s['cats'][cat], fpath(lang, cat)), (name, url)]) + self.nutrition_ld(lang, f, name, desc, url), script)
+                          self.ld(lang, [(s['foods'], fpath(lang)), (s['cats'][cat], fpath(lang, cat)), (name, url)]) + self.nutrition_ld(lang, f, name, desc, url), script,
+                          '' if f.get('index', True) else '<meta name="robots" content="noindex, follow">\n')
         self.write(lang, url, html)
 
     # ---- category pages (paged) ----
@@ -290,6 +293,11 @@ def main():
             slug, i = f'{base}-{i}', i + 1
         used.add(slug); f['slug'] = slug
         f['token'] = re.split(r'[\s,]+', f['names']['en'].lower())[0]
+    from index_policy import build_keep
+    keep = build_keep(data, set(json.loads((HERE / 'gsc_keep.json').read_text(encoding='utf-8'))))
+    for f in data:
+        f['index'] = f['key'] in keep
+    print(len(keep), 'of', len(data), 'food pages indexable')
     by_cat, by_cat_token = {}, {}
     for f in sorted(data, key=lambda f: f['kcal']):
         by_cat.setdefault(f['category'], []).append(f)
