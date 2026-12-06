@@ -862,6 +862,9 @@ def main():
                             f'<meta http-equiv="refresh" content="0; url={target}" /></head>'
                             f'<body><a href="{target}">{target}</a></body></html>\n', encoding='utf-8')
     (out / 'sitemap-dishes.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{u}</loc></url>\n' for u in sorted(urls)) + '</urlset>\n', encoding='utf-8')
+    # pages without Google impressions: noindex, out of the sitemap and hreflang (see index_policy.py)
+    import index_policy
+    index_policy.apply(out)
     print(f'db v{db["version"]}: {len(contents)} dishes × {len(langs)} languages ({", ".join(langs)}) → {len(pages)} pages')
 
 
