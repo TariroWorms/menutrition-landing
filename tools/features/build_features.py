@@ -16,6 +16,7 @@ sys.path.insert(0, str(HERE.parent / 'dishes'))
 from build_dishes import LANG_NAMES, RTL, SITE, brand, esc, fill, lang_menu, md  # noqa: E402
 
 STORE = 'https://apps.apple.com/app/id6767123368'
+PLAY = 'https://play.google.com/store/apps/details?id=com.menutrition.scan'
 
 
 def fpath(lang, slug=None):
@@ -49,7 +50,7 @@ def page(lang, slug, F, langs, template):
     ld = [{'@context': 'https://schema.org', '@type': 'FAQPage', 'inLanguage': lang,
            'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in T['faq']]},
           {'@context': 'https://schema.org', '@type': 'SoftwareApplication', 'name': 'Me Nutrition',
-           'operatingSystem': 'iOS', 'applicationCategory': 'HealthApplication', 'url': SITE + '/', 'downloadUrl': STORE,
+           'operatingSystem': 'iOS, Android', 'applicationCategory': 'HealthApplication', 'url': SITE + '/', 'downloadUrl': [STORE, PLAY],
            'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'}}]
     values = {
         'lang': lang, 'dir': 'rtl' if lang in RTL else 'ltr', 'title': esc(T['title']), 'description': esc(T['meta']),
