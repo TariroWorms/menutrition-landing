@@ -36,7 +36,7 @@
 
 <main class="max-w-3xl mx-auto px-5 sm:px-8 py-14">
   <h1 class="font-serif text-4xl sm:text-5xl tracking-tight">Privacy Policy</h1>
-  <p class="mt-3 text-ink/55">Last updated: November 28, 2026</p>
+  <p class="mt-3 text-ink/55">Last updated: December 21, 2026</p>
 
   <div class="mt-8 space-y-7 text-[15.5px] leading-relaxed text-ink/80
               [&_h2]:font-serif [&_h2]:text-2xl [&_h2]:text-ink [&_h2]:mt-10 [&_h2]:mb-2 [&_h2]:tracking-tight
@@ -49,7 +49,8 @@
     <p>On iPhone you can sign in with Apple or Google; on Android, with Google. Sign-in is optional: without it, everything you log stays on your device and is removed when you uninstall the App. You can sign out or delete the backup and your account at any time in the App’s settings.</p>
 
     <h2>Menu &amp; food photos</h2>
-    <p>When you scan a menu or a meal, the image is sent to our AI provider (OpenAI) to recognize dishes and estimate nutrition. The request goes through our own proxy server (Cloudflare), which only relays it to the provider and stores no data of its own. Photos are processed to return results and are not used to identify you. See <a href="https://openai.com/policies/privacy-policy">OpenAI’s privacy policy</a>.</p>
+    <p>When you scan a menu or a meal, or describe a meal by text or voice, the image or text is sent to our AI provider (OpenAI) to recognize dishes and estimate nutrition. The request goes through our own server, which forwards it to the provider. Photos are processed to return results and are not used to identify you. See <a href="https://openai.com/policies/privacy-policy">OpenAI’s privacy policy</a>.</p>
+    <p><strong>Recognition quality checks.</strong> To check and improve how accurately the App recognizes food, our server keeps a copy of each scan: the photo or text you sent, the result the App showed you and, when you save the meal, the version you saved (including any changes you made). These copies are not linked to your name, email or account, are reviewed only by our team and nutrition reviewers working for us (with the help of AI tools), are never used for advertising or sold, and are deleted automatically after 30 days; selected examples may be kept longer in internal quality reports, without anything that identifies you. Please avoid photographing faces, documents or other personal information.</p>
 
     <h2>Shared dish &amp; menu database</h2>
     <p>To make scanning faster and cheaper, recognised dish names, their descriptions and nutrition estimates, and menu text are saved to a shared database (Google Firebase) and reused for everyone. A dish another person has already scanned can be returned to you instantly without a new AI request. This shared data is anonymous — it is never linked to you or your device, and contains no personal information.</p>
@@ -77,13 +78,13 @@
 
     <h2>How we share data</h2>
     <ul>
-      <li><strong>Service providers</strong> that process data to make the App work: OpenAI (dish recognition), Cloudflare (request proxy), Google Firebase (analytics, crash reports, authentication, backup, shared dish database), Apphud (subscription analytics, iPhone only).</li>
+      <li><strong>Service providers</strong> that process data to make the App work: OpenAI (dish recognition), DigitalOcean (hosting of our server), Cloudflare (website delivery), Anthropic (AI-assisted review of recognition quality), Google Firebase (analytics, crash reports, authentication, backup, shared dish database), Apphud (subscription analytics, iPhone only).</li>
       <li><strong>Legal &amp; safety:</strong> when required by law, or to detect and prevent fraud, abuse, or security issues.</li>
     </ul>
     <p>Other than the above, we do not share your personal data.</p>
 
     <h2 id="delete-account">Data retention &amp; deletion</h2>
-    <p>We keep your data only as long as needed to provide the App. You can delete your logged data inside the App at any time, and delete your account and its backup directly in the App (Premium tab → your account → Delete account). You can also contact us at the email below.</p>
+    <p>We keep your data only as long as needed to provide the App. Copies of scans kept for recognition quality checks are deleted automatically after 30 days. You can delete your logged data inside the App at any time, and delete your account and its backup directly in the App (Premium tab → your account → Delete account). You can also contact us at the email below.</p>
     <p><strong>Request account deletion without the App.</strong> If you no longer have the App installed (on iPhone or Android), email <a href="mailto:support@menutrition.app?subject=Delete%20my%20account">support@menutrition.app</a> with the subject “Delete my account” from the email address of your Apple or Google account used to sign in. We will delete your account and its cloud backup (profile, diary, weight and settings) within 30 days and confirm by email. Data stored only on your device is removed when you uninstall the App. Purchase records required by law or kept by Apple or Google are not affected; subscriptions must be cancelled in the App Store or Google Play.</p>
 
     <h2>Children’s privacy</h2>
