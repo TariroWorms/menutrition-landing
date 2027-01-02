@@ -136,7 +136,7 @@ def build():
             {'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'Me Nutrition', 'url': SITE + '/', 'inLanguage': lang,
              'description': t['meta']},
             {'@context': 'https://schema.org', '@type': 'Organization', 'name': 'Me Nutrition', 'url': SITE + '/',
-             'logo': SITE + '/appicon.png', 'sameAs': ['https://apps.apple.com/app/id6767123368']}], ensure_ascii=False)
+             'logo': SITE + '/appicon.png', 'sameAs': ['https://apps.apple.com/app/id6767123368', 'https://play.google.com/store/apps/details?id=com.menutrition.scan']}], ensure_ascii=False)
         langmenu = ('<details class="langbox"><summary aria-label="Language">' + GLOBE + lang.upper() + '</summary><div class="lm">'
                     + ''.join(f'<a href="{home_url(l)}" hreflang="{l}"{" class=\"on\"" if l == lang else ""}>{LANG_NAMES[l]}</a>' for l in langs)
                     + '</div></details>')

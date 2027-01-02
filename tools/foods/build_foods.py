@@ -336,6 +336,9 @@ def main():
         print(lang, len(B.sitemap[lang]), 'urls')
     (out / 'foods' / 'food.css').write_text(css, encoding='utf-8')
     (out / 'foods' / 'food.js').write_text((HERE / 'food.js').read_text(encoding='utf-8'), encoding='utf-8')
+    # foods Google no longer shows: noindex per language, out of the sitemap and hreflang (see index_policy.py)
+    from index_policy import apply as apply_index_policy
+    apply_index_policy(out)
 
 
 if __name__ == '__main__':
